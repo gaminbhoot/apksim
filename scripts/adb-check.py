@@ -1233,6 +1233,9 @@ def update(serial, apk, uiserver):
 
     kept = f"/data/data/{APP}/files/adb-check-update"
     adb(serial, "shell", f"echo kept > {kept}")
+    adb(serial, "shell", "setprop", "debug.apksim.update", "kept")
+    if adb(serial, "shell", "getprop", "debug.apksim.update").strip() != "kept":
+        fail("setprop did not show in getprop before the updates")
     adb(serial, "shell", "pm", "grant", APP, CAMERA)
     adb(serial, "install", "-r", uiserver)
 
@@ -1272,6 +1275,8 @@ def update(serial, apk, uiserver):
         seen.add(now)
         if adb(serial, "shell", "cat", kept).strip() != "kept" or not camera():
             fail(f"{how} lost the app's data or its camera permission")
+        if adb(serial, "shell", "getprop", "debug.apksim.update").strip() != "kept":
+            fail(f"{how} lost a setprop value")
         if first_installed() != since:
             fail(f"{how} changed firstInstallTime from {since} to {first_installed()}")
         if PKG not in adb(serial, "shell", "pm", "list", "instrumentation"):
@@ -1315,6 +1320,8 @@ def update(serial, apk, uiserver):
             fail(f"am start after am force-stop, on {build}: {out.strip()}; the stack is {stack}")
         if adb(serial, "shell", "cat", kept).strip() != "kept" or not camera():
             fail(f"am force-stop lost the app's data or its camera permission, on {build}")
+        if adb(serial, "shell", "getprop", "debug.apksim.update").strip() != "kept":
+            fail(f"am force-stop lost a setprop value, on {build}")
         if path() != now or first_installed() != since or sum("MY_PACKAGE_REPLACED" in l for l in lines) != replaced:
             fail(f"am force-stop installed the app again, on {build}: {path()}, was {now}")
         if PKG not in adb(serial, "shell", "pm", "list", "instrumentation"):
@@ -1385,6 +1392,12 @@ def update(serial, apk, uiserver):
     for p in (log, to_file, shell):
         p.kill()
         p.wait()
+    adb(serial, "shell", "setprop", "debug.apksim.update", "''")
+    if adb(serial, "shell", "getprop", "debug.apksim.update").strip():
+        fail("clearing setprop left debug.apksim.update set")
+    too_long = adb(serial, "shell", "setprop", "debug.apksim.update", "x" * 92, check=False)
+    if "Failed to set property" not in too_long or adb(serial, "shell", "getprop", "debug.apksim.update").strip():
+        fail(f"overlong setprop was not rejected cleanly: {too_long.strip()!r}")
     adb(serial, "shell", "rm", kept, file)
     adb(serial, "uninstall", PKG)
 

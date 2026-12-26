@@ -260,6 +260,7 @@ final class AppCallbacks {
      * Application.onCreate.
      */
     private static void prepareBeforeAttach(Context context) {
+      AdbShell.applySetProps();
       if (TestActivities.testRun() || System.getProperty("apksim.package") == null) return;
       if (Boolean.getBoolean("apksim.logcat")) org.robolectric.shadows.ShadowLog.stream = System.err;
       try {
@@ -272,7 +273,6 @@ final class AppCallbacks {
       } catch (RuntimeException e) {
         System.err.println("[apksim] device identity: " + e);
       }
-      AdbShell.applySetProps();
       InstallState.seedAndroidId(context);
       InstallState.stampInstallTimeAndStorage(context);
     }

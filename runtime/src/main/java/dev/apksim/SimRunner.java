@@ -700,6 +700,7 @@ public class SimRunner extends RobolectricTestRunner {
       {"android.app.TabActivity", "dev.apksim.TestActivities$ShadowSimTabActivity", "0"},
       {"android.app.ContextImpl", "dev.apksim.TestActivities$ShadowSimContextImpl", "0"},
       {"android.os.StrictMode", "dev.apksim.TestActivities$ShadowSimStrictMode", "0"},
+      {"android.os.SystemProperties", "dev.apksim.ShadowSimSystemProperties", "0"},
       {"android.opengl.GLES20", "dev.apksim.gl.ShadowSimGLES20", "0"},
       {"android.opengl.GLES30", "dev.apksim.gl.ShadowSimGLES30", "0"},
       {"android.opengl.EGL14", "dev.apksim.gl.ShadowSimEGL14", "0"},
